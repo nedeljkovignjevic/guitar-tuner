@@ -1,0 +1,312 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #0a0a0a;
+  --accent: #00e5a0;
+  --red:    #e05555;
+  --text:   #f0f0f0;
+  --muted:  #555;
+}
+
+/* ── Page ───────────────────────────────────────────────── */
+
+body {
+  background: var(--bg);
+  background-image: radial-gradient(circle, #1c1c1c 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* safe-area padding for iPhone notch / home bar */
+  padding-top:    max(12px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.app {
+  width: 100%;
+  max-width: 440px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* vertically centre when viewport is taller than content */
+  margin: auto;
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+
+.app-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2px;
+}
+
+h1 {
+  font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── AUTO toggle ─────────────────────────────────────────── */
+
+.auto-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.auto-toggle input { display: none; }
+
+.auto-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.track {
+  width: 40px;
+  height: 22px;
+  background: #2e2e2e;
+  border-radius: 11px;
+  position: relative;
+  transition: background 0.22s;
+}
+
+.auto-toggle input:checked ~ .track { background: var(--accent); }
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: left 0.22s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+.auto-toggle input:checked ~ .track .thumb { left: 21px; }
+
+/* ── Gauge ───────────────────────────────────────────────── */
+
+.gauge-wrap {
+  width: clamp(155px, 48vw, 190px);
+}
+
+.gauge-svg { width: 100%; height: auto; overflow: visible; }
+
+/* ── Note display ────────────────────────────────────────── */
+
+.note-display {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 68px;
+}
+
+.note-name {
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: color 0.18s;
+}
+
+.note-name.in-tune  { color: var(--accent); }
+.note-name.off-tune { color: var(--text); }
+
+.cents {
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-height: 1.1em;
+}
+
+.status {
+  font-size: 0.72rem;
+  color: var(--muted);
+  min-height: 1em;
+  letter-spacing: 0.04em;
+}
+
+/* ── Headstock ───────────────────────────────────────────── */
+
+.headstock-wrap {
+  position: relative;
+  width: clamp(210px, 65vw, 262px);
+  /*
+   * No overflow:hidden here — the edge circles (E2, E4) sit at the very
+   * border and must not be clipped. Image cropping is handled by
+   * clip-path + negative margin-bottom on the img instead.
+   */
+  margin-bottom: 14px;
+}
+
+.headstock-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /*
+   * Show the top 920 native px out of 1155 (headstock + ~4 frets of neck).
+   * clip-path inset percentage is relative to the element's own height.
+   *   visible  = 920 / 1155 = 79.65 %
+   *   clipped  = 235 / 1155 = 20.35 %  → inset(0 0 20.35% 0)
+   *
+   * margin-bottom removes the invisible layout space below the clip.
+   *   clip height  = img_height × 20.35 %
+   *   img_height   = container_width × (1155/617) = container_width × 1.872
+   *   clip removal = container_width × 1.872 × 0.2035
+   *                ≈ container_width × 0.381
+   *   → margin-bottom: -38.1%  (% of containing-block WIDTH per CSS spec)
+   */
+  clip-path: inset(0 0 20.35% 0);
+  margin-bottom: -38.1%;
+}
+
+/* ── String buttons ─────────────────────────────────────── */
+
+.str-btn {
+  position: absolute;
+  /* 50 px matches the reference site's circle size */
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  /*
+   * left/top mark the CENTRE of the button;
+   * translate(-50%,-50%) shifts it so the centre lands on that point.
+   */
+  transform: translate(-50%, -50%);
+  /* Near-black fill, light-gray ring, white letter — matching reference */
+  background: rgba(10, 10, 10, 0.92);
+  border: 2px solid rgba(210, 210, 210, 0.38);
+  color: #e8e8e8;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.str-btn:hover  { border-color: rgba(255,255,255,0.55); color: #fff; }
+
+/* Manual mode: string selected, waiting to hear pitch */
+.str-btn.selected {
+  border-color: #ddd;
+  color: #fff;
+  background: rgba(255,255,255,0.09);
+  box-shadow: 0 0 10px rgba(255,255,255,0.22);
+}
+
+/* String detected but off-pitch */
+.str-btn.off-tune {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(224, 85, 85, 0.12);
+  box-shadow: 0 0 10px rgba(224, 85, 85, 0.32);
+}
+
+/* String is in tune */
+.str-btn.in-tune {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0, 229, 160, 0.13);
+  box-shadow: 0 0 14px rgba(0, 229, 160, 0.45);
+}
+
+/*
+ * Click pulse — must include translate(-50%,-50%) so the button
+ * doesn't jump to 0,0 during the animation.
+ */
+@keyframes str-pulse {
+  0%   { transform: translate(-50%,-50%) scale(1);    box-shadow: 0 0 0   rgba(255,255,255,0); }
+  38%  { transform: translate(-50%,-50%) scale(1.32); box-shadow: 0 0 22px rgba(255,255,255,0.3); }
+  100% { transform: translate(-50%,-50%) scale(1);    box-shadow: 0 0 0   rgba(255,255,255,0); }
+}
+
+.str-btn.pulsing { animation: str-pulse 0.34s ease-out forwards; }
+
+/*
+ * Peg positions — straight vertical columns, one per side.
+ *
+ * top%  = native_y / 920 × 100   (rows match the actual peg heights)
+ * left% = FIXED per side so all three buttons on each side share the
+ *         same x-coordinate, forming a straight vertical line.
+ *
+ * Left column  → left: 10%   (aligns with the outermost left-side peg)
+ * Right column → left: 90%   (aligns with the outermost right-side peg)
+ *
+ * Native peg y-centres (617×1155 px image):
+ *   Top row  198 px → 21.5 %
+ *   Mid row  383 px → 41.6 %
+ *   Bot row  560 px → 60.9 %
+ */
+#btn-D3 { left: -11%; top: 21.5%; }
+#btn-A2 { left: -11%; top: 41.6%; }
+#btn-E2 { left: -11%; top: 60.9%; }
+#btn-G3 { left: 111%; top: 21.5%; }
+#btn-B3 { left: 111%; top: 41.6%; }
+#btn-E4 { left: 111%; top: 60.9%; }
+
+/* ── Tap-to-Tune button ──────────────────────────────────── */
+
+.btn-tune {
+  background: var(--accent);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  color: #000;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 13px 52px;
+  text-transform: uppercase;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn-tune:hover  { background: #00ffb3; }
+.btn-tune:active { transform: scale(0.97); }
+
+/* Listening state — no "Stop" text, just a breathing indicator */
+@keyframes listen-breathe {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+.btn-tune.listening {
+  background: transparent;
+  border-color: rgba(0, 229, 160, 0.5);
+  color: var(--accent);
+  pointer-events: none;
+  animation: listen-breathe 2s ease-in-out infinite;
+}
+
+/* ── Compact overrides for short screens ─────────────────── */
+
+@media (max-height: 650px) {
+  .app           { gap: 3px; }
+  .gauge-wrap    { width: clamp(130px, 40vw, 155px); }
+  .note-display  { min-height: 52px; }
+  .headstock-wrap { margin-bottom: 10px; }
+  h1             { font-size: 0.82rem; }
+  .btn-tune      { padding: 11px 42px; font-size: 0.85rem; }
+}

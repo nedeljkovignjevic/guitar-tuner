@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Guitar Tuner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <h1>Guitar Tuner</h1>
+      <label class="auto-toggle">
+        <span class="auto-label">AUTO</span>
+        <input type="checkbox" id="auto-check" checked />
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </header>
+
+    <!-- Semicircle gauge -->
+    <div class="gauge-wrap">
+      <svg class="gauge-svg" viewBox="0 0 200 108" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 16 100 A 84 84 0 0 1 184 100"
+              fill="none" stroke="#252525" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 16 100 A 84 84 0 0 1 63 27"
+              fill="none" stroke="#e05555" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+        <path d="M 91 18 A 84 84 0 0 1 109 18"
+              fill="none" stroke="#00e5a0" stroke-width="9" stroke-linecap="round" opacity="0.65"/>
+        <path d="M 137 27 A 84 84 0 0 1 184 100"
+              fill="none" stroke="#e05555" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+        <g id="needle-pivot" transform="translate(100,100) rotate(0)">
+          <line x1="0" y1="-4" x2="0" y2="-78"
+                stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="5" fill="#ffffff"/>
+          <circle cx="0" cy="-78" r="3" fill="#ffffff"/>
+        </g>
+        <text x="9"   y="108" fill="#e05555" font-size="11" font-family="system-ui" opacity="0.65">♭</text>
+        <text x="100" y="10"  fill="#00e5a0" font-size="8"  font-family="system-ui" text-anchor="middle" opacity="0.8">●</text>
+        <text x="191" y="108" fill="#e05555" font-size="11" font-family="system-ui" text-anchor="end"    opacity="0.65">♯</text>
+      </svg>
+    </div>
+
+    <!-- Note name + cents + status all in one block -->
+    <div class="note-display">
+      <span class="note-name" id="note-name">--</span>
+      <span class="cents"     id="cents-display"></span>
+      <span class="status"    id="status-info">Tap to begin</span>
+    </div>
+
+    <!-- Guitar headstock with string circles overlaid -->
+    <div class="headstock-wrap">
+      <img src="guitar-headstock.png" class="headstock-img" alt="Guitar headstock" />
+
+      <!-- Tab order follows string order: E2 A2 D3 G3 B3 E4 -->
+      <button class="str-btn" id="btn-E2" data-note="E2" data-freq="82.41">E</button>
+      <button class="str-btn" id="btn-A2" data-note="A2" data-freq="110.00">A</button>
+      <button class="str-btn" id="btn-D3" data-note="D3" data-freq="146.83">D</button>
+      <button class="str-btn" id="btn-G3" data-note="G3" data-freq="196.00">G</button>
+      <button class="str-btn" id="btn-B3" data-note="B3" data-freq="246.94">B</button>
+      <button class="str-btn" id="btn-E4" data-note="E4" data-freq="329.63">E</button>
+    </div>
+
+    <!-- Single action button — never shows "Stop" -->
+    <button class="btn-tune" id="toggle-btn">Tap to Tune</button>
+
+  </div>
+  <script src="tuner.js"></script>
+</body>
+</html>
